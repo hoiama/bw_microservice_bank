@@ -1,0 +1,63 @@
+name: Build and Deploy Go Binary to EC2
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  MICROSERVICE_NAME: ${{ github.event.repository.name }}
+  EC2_USER: ${{ secrets.EC2_001_USER }}
+  EC2_HOST: ${{ secrets.EC2_001_HOST }}
+  EC2_SSH_KEY: ${{ secrets.EC2_001_SSH_KEY }}
+  GH_TOKEN: ${{ secrets.GH_001_TOKEN }}
+  IMAGE_TAG: "ghcr.io/bindways/${{ github.event.repository.name }}:latest"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ env.GH_TOKEN }}
+
+      - name: 🛠️ Set up QEMU
+        uses: docker/setup-qemu-action@v3
+        
+      - name: Checkout code
+        uses: actions/checkout@v3
+        
+      - name: Build and Push Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ env.IMAGE_TAG }}
+          platforms: linux/arm64
+          build-args: |
+            GITHUB_TOKEN=${{ env.GH_TOKEN }}
+            DEPLOY=prod
+  
+#  deploy:
+#    runs-on: ubuntu-latest
+#    needs: build
+#
+#    steps:
+#      - name: Configure SSH key EC2 cloud
+#        uses: webfactory/ssh-agent@v0.9.0
+#        with:
+#          ssh-private-key: ${{ env.EC2_SSH_KEY }}
+#
+#      - name: Deploy in EC2 cloud
+#        run: |
+#          set -e
+#          ssh -o StrictHostKeyChecking=no ${{ env.EC2_USER }}@${{ env.EC2_HOST }} "
+#            cd bindways
+#            sudo docker compose -f compose.prod.yaml up --force-recreate -d --pull always ${{ env.MICROSERVICE_NAME }}
+#          "
+
