@@ -10,6 +10,8 @@ This application was created in 2 days, it is not completed, you can:
 
 ## 🔐 Basic instruction
 
+Github url project: https://github.com/hoiama/bw_microservice_bank
+
 You need docker installed in your linux <br>
 Container is created to arm64 core EC2 <br>
 Execute docker compose run follows containers
