@@ -15,7 +15,7 @@ type OperationService struct {
 	accountServiceDep  *account.AccountService
 	purchaseStepDep    *PurchaseStep
 	creditStepDep      *CreditStep
-	installmentStepDep *BwInstallmentStep
+	installmentStepDep *InstallmentStep
 	withdrawStepDep    *WithdrawStep
 	lockDep            *LockStep
 	endStepDep         *EndStep
@@ -25,7 +25,7 @@ func (t *OperationService) Constructor(
 	accountServiceDep *account.AccountService,
 	purchaseStepDep *PurchaseStep,
 	creditStepDep *CreditStep,
-	installmentStepDep *BwInstallmentStep,
+	installmentStepDep *InstallmentStep,
 	withdrawStepDep *WithdrawStep,
 	lockDep *LockStep,
 	endStepDep *EndStep) *OperationService {
@@ -48,7 +48,8 @@ func (t *OperationService) Constructor(
 }
 
 /**
- * operation transaction based in types
+ * operation transaction based in types, chain of responsibility pattern to select correct operation.
+ * valid transactionCreator and valid account active
  */
 func (t *OperationService) ExecuteTransaction(transactionCreator dto.TransactionCreator) (accountUpdated entity.Account, err error) {
 	if err = transactionCreator.Valid(); err != nil {
@@ -61,9 +62,10 @@ func (t *OperationService) ExecuteTransaction(transactionCreator dto.Transaction
 	if err != nil {
 		return
 	}
-
-	newTransaction := transactionCreator.ToTransaction()
-	accountUpdated, err = t.purchaseStepDep.Do(newTransaction, accountRecovery)
+	if err = accountRecovery.Status.Valid(); err != nil {
+		return
+	}
+	accountUpdated, err = t.purchaseStepDep.Do(transactionCreator, accountRecovery)
 	if err != nil {
 		log.Err(err).Str("AccountId", transactionCreator.AccountId.String()).Msg("Error to operation transaction")
 	}

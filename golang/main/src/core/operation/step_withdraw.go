@@ -2,6 +2,7 @@ package operation
 
 import (
 	transaction "bw_microservice_bank/main/src/core/account_transaction"
+	"bw_microservice_bank/main/src/dto"
 	"bw_microservice_bank/main/src/entity"
 )
 
@@ -21,16 +22,17 @@ func (t *WithdrawStep) Constructor(accountTransactionServiceDep *transaction.Acc
 /**
  * operation transaction if type is withdraw transaction
  */
-func (t *WithdrawStep) Do(transaction entity.Transaction, account entity.Account) (updatedAccount entity.Account, err error) {
-	if transaction.OperationType.IsWithdrawal() {
-		if err = transaction.ValidWithdraw(); err != nil {
+func (t *WithdrawStep) Do(transactionCreator dto.TransactionCreator, account entity.Account) (updatedAccount entity.Account, err error) {
+	if transactionCreator.OperationType.IsWithdrawal() {
+		newTransaction := transactionCreator.ToTransaction()
+		if err = newTransaction.ValidWithdraw(); err != nil {
 			return
 		}
-		if err = account.SimulateDebit(transaction.Amount); err != nil {
+		if err = account.SimulateDebit(transactionCreator.Amount); err != nil {
 			return
 		}
-		return t.accountTransactionServiceDep.UpdateAccountAndInsertTransaction(account, transaction)
+		return t.accountTransactionServiceDep.UpdateAccountAndInsertTransaction(account, newTransaction)
 	}
-	updatedAccount, err = t.next.Do(transaction, account)
+	updatedAccount, err = t.next.Do(transactionCreator, account)
 	return
 }

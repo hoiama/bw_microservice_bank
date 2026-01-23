@@ -34,12 +34,12 @@ func TestTransactionService_Transaction_Purchase_Success(t1 *testing.T) {
 
 			//credit 100 amount
 			creditTransaction := dto.NewTransactionCreator(newAccount.AccountId, entity.Credit, 100)
-			err = operationService.ExecuteTransaction(creditTransaction)
+			_, err = operationService.ExecuteTransaction(creditTransaction)
 			assert.Nil(t1, err)
 
 			//purchase 40 amount
 			purchaseTransaction := dto.NewTransactionCreator(newAccount.AccountId, entity.Purchase, 40)
-			err = operationService.ExecuteTransaction(purchaseTransaction)
+			_, err = operationService.ExecuteTransaction(purchaseTransaction)
 			assert.Nil(t1, err)
 
 			//delete transaction
@@ -81,12 +81,12 @@ func TestTransactionService_Transaction_Purchase_Error(t1 *testing.T) {
 
 			//credit 100 amount
 			creditTransaction := dto.NewTransactionCreator(newAccount.AccountId, entity.Credit, 100)
-			err = operationService.ExecuteTransaction(creditTransaction)
+			_, err = operationService.ExecuteTransaction(creditTransaction)
 			assert.Nil(t1, err)
 
 			//purchase 40 amount
 			purchaseTransaction := dto.NewTransactionCreator(newAccount.AccountId, entity.Purchase, 40)
-			err = operationService.ExecuteTransaction(purchaseTransaction)
+			_, err = operationService.ExecuteTransaction(purchaseTransaction)
 			assert.Nil(t1, err)
 
 			//delete transaction

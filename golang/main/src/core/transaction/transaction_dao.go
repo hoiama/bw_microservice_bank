@@ -41,7 +41,7 @@ func (t *BwTransactionDao) GetTransactionsByAccountId(accountId uuid.UUID) (txs 
 	ctx := context.Background()
 
 	rows, err := database.ConnectDatabase().Query(ctx, `
-		SELECT transaction_id, account_id, operation_type, amount, created_at
+		SELECT transaction_id, account_id, operation_type, amount, installment, description, created_at
 		FROM transactions
 		WHERE account_id = $1
 		ORDER BY created_at DESC
@@ -57,6 +57,8 @@ func (t *BwTransactionDao) GetTransactionsByAccountId(accountId uuid.UUID) (txs 
 			&tx.AccountId,
 			&tx.OperationType,
 			&tx.Amount,
+			&tx.Installment,
+			&tx.Description,
 			&tx.CreatedAt,
 		)
 		if err != nil {

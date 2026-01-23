@@ -2,6 +2,7 @@ package entity
 
 import (
 	error2 "bw_microservice_bank/main/src/error"
+	"encoding/json"
 
 	"github.com/google/uuid"
 )
@@ -37,7 +38,8 @@ type Account struct {
 	Balance uint `bson:"balance" json:"balance"`
 
 	/**
-	 * cents card installment into account that limit balance available.
+	 * cents value representing committed installment into account that limit balance available.
+	 * increment when you buy sharing value many times in future.
 	 */
 	Installment uint `bson:"installment" json:"installment"`
 
@@ -45,6 +47,17 @@ type Account struct {
 	 * cents lock into account limiting balance available.
 	 */
 	Lock uint `bson:"lock" json:"lock"`
+
+	/**
+	 * day of month to process pending payments of card 1-28, default is first day of month
+	 * TODO: to implement in new version beta
+	 */
+	Closing uint8 `bson:"closing" json:"closing"`
+
+	/**
+	 * status account can be: ACTIVE, BLOCK, PENDENT
+	 */
+	Status AccountStatusEnum `bson:"status" json:"status"`
 }
 
 /**
@@ -86,8 +99,28 @@ func (t *Account) SimulateLock(amount uint) (err error) {
 }
 
 /**
- * Get available balance considering lock value
+ * Get available balance considering lock value and instalments
+ *  if you have 100 cents, and 20 cents is locked and 30 cents was used to installments, so you have 50 cents availables
  */
 func (t *Account) GetAvailableBalance() uint {
-	return t.Balance - t.Lock
+	return (t.Balance - t.Lock) - t.Installment
+}
+
+/**
+ * Increment installment amount remain to customer pay in future
+ */
+func (t *Account) InstallmentIncrement(installmentRemainAmount uint) {
+	t.Installment += installmentRemainAmount
+}
+
+func (t Account) MarshalJSON() ([]byte, error) {
+	type AccountShadow Account
+	response := struct {
+		AccountShadow
+		AvailableAmount uint `json:"availableAmount"`
+	}{
+		AccountShadow:   (AccountShadow)(t),
+		AvailableAmount: t.GetAvailableBalance(),
+	}
+	return json.Marshal(response)
 }

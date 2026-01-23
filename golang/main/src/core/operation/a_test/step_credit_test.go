@@ -34,7 +34,7 @@ func TestTransactionService_Credit_Success(t1 *testing.T) {
 
 			//credit 100 amount
 			transactionCreator := dto.NewTransactionCreator(newAccount.AccountId, entity.Credit, 100)
-			err = operationService.ExecuteTransaction(transactionCreator)
+			_, err = operationService.ExecuteTransaction(transactionCreator)
 			assert.Nil(t1, err)
 
 			//delete transaction
@@ -76,7 +76,7 @@ func TestBwTransactionService_Credit_Error(t1 *testing.T) {
 
 			//credit 0 amount
 			transactionCreator := dto.NewTransactionCreator(newAccount.AccountId, entity.Credit, 0)
-			err = operationService.ExecuteTransaction(transactionCreator)
+			_, err = operationService.ExecuteTransaction(transactionCreator)
 			assert.NotNil(t1, err)
 
 			//delete transaction
