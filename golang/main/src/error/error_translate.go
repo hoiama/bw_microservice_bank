@@ -36,6 +36,24 @@ var (
 			bw_enum.BwPtEnum: "quantia precisa ser positiva",
 		},
 	}
+	BwErrorInstallmentInvalid = bw_error.BwErrorLanguage{
+		map[bw_enum.BwLanguageEnum]string{
+			bw_enum.BwEnEnum: "installment invalid need be 0-12",
+			bw_enum.BwPtEnum: "número de parcelas invalido, precisa ser de 0 a 12",
+		},
+	}
+	BwErrorInstallmentProhibited = bw_error.BwErrorLanguage{
+		map[bw_enum.BwLanguageEnum]string{
+			bw_enum.BwEnEnum: "installment can't be defined at this operation",
+			bw_enum.BwPtEnum: "parcelas não são permitidas nesta operação",
+		},
+	}
+	BwErrorInstallmentMandatory = bw_error.BwErrorLanguage{
+		map[bw_enum.BwLanguageEnum]string{
+			bw_enum.BwEnEnum: "installment need be defined at this operation",
+			bw_enum.BwPtEnum: "parcelas obrigatórias nesta operação",
+		},
+	}
 	BwErrorOperationNeedBeCredit = bw_error.BwErrorLanguage{
 		map[bw_enum.BwLanguageEnum]string{
 			bw_enum.BwEnEnum: "operation need be credit",
@@ -46,6 +64,12 @@ var (
 		map[bw_enum.BwLanguageEnum]string{
 			bw_enum.BwEnEnum: "operation need be lock",
 			bw_enum.BwPtEnum: "operação deveria ser lock",
+		},
+	}
+	BwErrorOperationNeedBeInstallment = bw_error.BwErrorLanguage{
+		map[bw_enum.BwLanguageEnum]string{
+			bw_enum.BwEnEnum: "operation need be Installment",
+			bw_enum.BwPtEnum: "operação deveria ser Installment",
 		},
 	}
 	BwErrorOperationNeedBeWithdraw = bw_error.BwErrorLanguage{
@@ -76,6 +100,18 @@ var (
 		map[bw_enum.BwLanguageEnum]string{
 			bw_enum.BwEnEnum: "not found a valid operation",
 			bw_enum.BwPtEnum: "não encontrou uma operação valida",
+		},
+	}
+	BwErrorAccountNeedBeActive = bw_error.BwErrorLanguage{
+		map[bw_enum.BwLanguageEnum]string{
+			bw_enum.BwEnEnum: "account need be active",
+			bw_enum.BwPtEnum: "a conta precisa estar ativa",
+		},
+	}
+	BwErrorClosingInvalid = bw_error.BwErrorLanguage{
+		map[bw_enum.BwLanguageEnum]string{
+			bw_enum.BwEnEnum: "invalid closing day, define 1-28 day",
+			bw_enum.BwPtEnum: "dia de fechamento invalido, defina um dia entre 1 e 28",
 		},
 	}
 )

@@ -34,7 +34,7 @@ func CreateContainer() *dig.Container {
 		Add(new(operations2.PurchaseStep).Constructor).
 		Add(new(operations2.EndStep).Constructor).
 		Add(new(operations2.CreditStep).Constructor).
-		Add(new(operations2.BwInstallmentStep).Constructor).
+		Add(new(operations2.InstallmentStep).Constructor).
 		Add(new(operations2.WithdrawStep).Constructor).
 		Add(new(transaction.AccountTransactionService).Constructor).
 		Add(new(transaction.AccountTransactionDao).Constructor).

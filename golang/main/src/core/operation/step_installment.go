@@ -2,15 +2,16 @@ package operation
 
 import (
 	transaction "bw_microservice_bank/main/src/core/account_transaction"
+	"bw_microservice_bank/main/src/dto"
 	"bw_microservice_bank/main/src/entity"
 )
 
-type BwInstallmentStep struct {
+type InstallmentStep struct {
 	BaseStep
 	accountTransactionServiceDep *transaction.AccountTransactionService
 }
 
-func (t *BwInstallmentStep) Constructor(accountTransactionServiceDep *transaction.AccountTransactionService) *BwInstallmentStep {
+func (t *InstallmentStep) Constructor(accountTransactionServiceDep *transaction.AccountTransactionService) *InstallmentStep {
 	t.accountTransactionServiceDep = accountTransactionServiceDep
 	return t
 }
@@ -18,13 +19,25 @@ func (t *BwInstallmentStep) Constructor(accountTransactionServiceDep *transactio
 /**
  * operation transaction if type is Installment transaction
  */
-func (t *BwInstallmentStep) Do(transaction entity.Transaction, account entity.Account) (updatedAccount entity.Account, err error) {
-	if transaction.OperationType.IsInstallment() {
-		if err = account.SimulateDebit(transaction.Amount); err != nil {
+func (t *InstallmentStep) Do(transactionCreator dto.TransactionCreator, account entity.Account) (updatedAccount entity.Account, err error) {
+	if transactionCreator.OperationType.IsInstallment() {
+		newTransaction := transactionCreator.ToTransaction()
+		installmentRemainAmount := newTransaction.DefineInstallment(1, transactionCreator.Installment)
+		if err = newTransaction.ValidInstallment(); err != nil {
 			return
 		}
-		return t.accountTransactionServiceDep.UpdateAccountAndInsertTransaction(account, transaction)
+		account.InstallmentIncrement(installmentRemainAmount)
+		if err = account.SimulateDebit(newTransaction.Amount); err != nil {
+			return
+		}
+		/*
+				TODO:
+					- store in another database the remains installments futures to pay
+			        - each installments will need have specific date
+					- to runner to execute operation and automatic purchase in closing day.
+		*/
+		return t.accountTransactionServiceDep.UpdateAccountAndInsertTransaction(account, newTransaction)
 	}
-	updatedAccount, err = t.next.Do(transaction, account)
+	updatedAccount, err = t.next.Do(transactionCreator, account)
 	return
 }

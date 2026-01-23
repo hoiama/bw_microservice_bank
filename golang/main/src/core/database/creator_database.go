@@ -37,6 +37,8 @@ func (t *BwCreatorDatabase) createAccountTable() {
 			credit BIGINT NOT NULL,
 			debit BIGINT NOT NULL,
 			installment BIGINT NOT NULL,
+			closing SMALLINT NOT NULL,
+			status VARCHAR(20) NOT NULL,
 			lock BIGINT NOT NULL
 		);`
 
@@ -48,6 +50,7 @@ func (t *BwCreatorDatabase) createAccountTable() {
 
 /**
  * initialize operation type of transaction
+ * depreciated
  */
 func (t *BwCreatorDatabase) createOperationTypeTable() {
 	db := database.ConnectDatabase()
@@ -74,7 +77,9 @@ func (t *BwCreatorDatabase) createTransactionsTable() {
 			transaction_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 			account_id UUID NOT NULL,
 			operation_type VARCHAR(50) NOT NULL,
-			amount BIGINT NOT NULL,
+		    amount BIGINT NOT NULL,
+			installment SMALLINT[],
+			description VARCHAR(50) NOT NULL,
 			created_at TIMESTAMP DEFAULT NOW(),
 			CONSTRAINT fk_account FOREIGN KEY (account_id)
 				REFERENCES accounts(account_id)

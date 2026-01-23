@@ -32,10 +32,12 @@ func (t *AccountTransactionDao) UpdateAccountAndInsertTransaction(account entity
 			debit = $2,
 			balance = $3,
 			installment = $4,
-			lock = $5
-		WHERE account_id = $6
-		RETURNING account_id, customer_id, credit, debit, balance, installment, lock
-	`, account.Credit, account.Debit, account.Balance, account.Installment, account.Lock, account.AccountId).
+			lock = $5,
+			closing = $6,
+			status = $7
+		WHERE account_id = $8
+		RETURNING account_id, customer_id, credit, debit, balance, installment, lock, closing, status
+	`, account.Credit, account.Debit, account.Balance, account.Installment, account.Lock, account.Closing, account.Status, account.AccountId).
 		Scan(
 			&updatedAccount.AccountId,
 			&updatedAccount.CustomerId,
@@ -44,6 +46,8 @@ func (t *AccountTransactionDao) UpdateAccountAndInsertTransaction(account entity
 			&updatedAccount.Balance,
 			&updatedAccount.Installment,
 			&updatedAccount.Lock,
+			&updatedAccount.Closing,
+			&updatedAccount.Status,
 		)
 
 	if err != nil {
@@ -53,9 +57,15 @@ func (t *AccountTransactionDao) UpdateAccountAndInsertTransaction(account entity
 	// Insert transaction
 	_, err = tx.Exec(ctx, `
 		INSERT INTO transactions (
-			transaction_id, account_id,	operation_type, amount,	created_at) VALUES (
-			gen_random_uuid(), $1, $2, $3, $4)
-	`, account.AccountId, transaction.OperationType, transaction.Amount, transaction.CreatedAt)
+			transaction_id,
+			account_id,
+			operation_type,
+			amount,
+			installment,
+			description,
+			created_at) VALUES (
+			gen_random_uuid(), $1, $2, $3, $4, $5, $6)
+	`, account.AccountId, transaction.OperationType, transaction.Amount, transaction.Installment, transaction.Description, transaction.CreatedAt)
 	if err != nil {
 		return
 	}

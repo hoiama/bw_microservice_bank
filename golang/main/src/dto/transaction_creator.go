@@ -24,6 +24,17 @@ type TransactionCreator struct {
 	OperationType entity.OperationTypeEnum `bson:"operation_type" json:"operation_type"`
 
 	/**
+	 * size of installment to share value, if 0 it is not has installment.
+	 * TODO: can encapsulate in object
+	 */
+	Installment uint `bson:"installment" json:"installment"`
+
+	/**
+	 * description about transaction max 50 char.
+	 */
+	Description string `bson:"description" json:"description"`
+
+	/**
 	 * value transaction representing in cents unit
 	 */
 	Amount uint `bson:"amount" json:"amount"`
@@ -38,11 +49,14 @@ func NewTransactionCreator(accountID uuid.UUID, operationType entity.OperationTy
 }
 
 /**
- * valid if amoint is positive and valid operation type
+ * valid if amoint is positive and valid operation type exist
  */
 func (t *TransactionCreator) Valid() (err error) {
 	if err = t.OperationType.ValidSelf(); err != nil {
 		return
+	}
+	if t.Installment < 0 && t.Amount > 12 {
+		return error2.BwErrorInstallmentInvalid.Pt()
 	}
 	if t.Amount <= 0 {
 		return error2.BwErrorAmountNeedBePositive.Pt()
@@ -60,5 +74,7 @@ func (t *TransactionCreator) ToTransaction() entity.Transaction {
 		OperationType: t.OperationType,
 		Amount:        t.Amount,
 		CreatedAt:     time.Now(),
+		Description:   t.Description,
+		Installment:   []uint{},
 	}
 }

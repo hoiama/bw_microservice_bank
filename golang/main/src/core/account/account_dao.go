@@ -23,7 +23,7 @@ func (t *BwAccountDao) GetAccountByIdForUpdate(accountId uuid.UUID) (account ent
 	err = database.
 		ConnectDatabase().
 		QueryRow(context.Background(),
-			`SELECT account_id, customer_id, credit, debit, balance, lock
+			`SELECT account_id, customer_id, credit, debit, balance, installment, lock, closing, status
          		 FROM accounts
          		 WHERE account_id = $1 
          		 FOR UPDATE`,
@@ -34,7 +34,10 @@ func (t *BwAccountDao) GetAccountByIdForUpdate(accountId uuid.UUID) (account ent
 		&account.Credit,
 		&account.Debit,
 		&account.Balance,
+		&account.Installment,
 		&account.Lock,
+		&account.Closing,
+		&account.Status,
 	)
 
 	if err != nil {
@@ -52,7 +55,7 @@ func (t *BwAccountDao) GetAccountById(accountId uuid.UUID) (account entity.Accou
 	err = database.
 		ConnectDatabase().
 		QueryRow(context.Background(),
-			`SELECT account_id, customer_id, credit, debit, balance, lock
+			`SELECT account_id, customer_id, credit, debit, balance, installment, lock, closing, status
          		 FROM accounts
          		 WHERE account_id = $1`,
 			accountId,
@@ -62,7 +65,10 @@ func (t *BwAccountDao) GetAccountById(accountId uuid.UUID) (account entity.Accou
 		&account.Credit,
 		&account.Debit,
 		&account.Balance,
+		&account.Installment,
 		&account.Lock,
+		&account.Closing,
+		&account.Status,
 	)
 
 	if err != nil {
@@ -81,8 +87,8 @@ func (t *BwAccountDao) InsertAccount(account entity.Account) (accountInsert enti
 		ConnectDatabase().
 		QueryRow(
 			context.Background(),
-			"INSERT INTO accounts (account_id, customer_id, balance, credit, debit, installment, lock) VALUES ($1, $2, $3, $4, $5, $6, $7) "+
-				"RETURNING account_id, customer_id, balance, credit, debit, installment, lock",
+			"INSERT INTO accounts (account_id, customer_id, balance, credit, debit, installment, lock, closing, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) "+
+				"RETURNING account_id, customer_id, balance, credit, debit, installment, lock, closing, status",
 			account.AccountId,
 			account.CustomerId,
 			account.Balance,
@@ -90,6 +96,8 @@ func (t *BwAccountDao) InsertAccount(account entity.Account) (accountInsert enti
 			account.Debit,
 			account.Installment,
 			account.Lock,
+			account.Closing,
+			account.Status,
 		).Scan(
 		&accountInsert.AccountId,
 		&accountInsert.CustomerId,
@@ -98,6 +106,8 @@ func (t *BwAccountDao) InsertAccount(account entity.Account) (accountInsert enti
 		&accountInsert.Debit,
 		&accountInsert.Installment,
 		&accountInsert.Lock,
+		&accountInsert.Closing,
+		&accountInsert.Status,
 	)
 
 	if err != nil {
