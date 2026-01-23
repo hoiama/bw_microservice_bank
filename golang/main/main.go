@@ -4,6 +4,7 @@ import (
 	"bw_microservice_bank/main/src/api"
 	"bw_microservice_bank/main/src/config/database"
 	"bw_microservice_bank/main/src/config/di"
+	"bw_microservice_bank/main/src/config/remote"
 	"bw_microservice_bank/main/src/config/router"
 	account2 "bw_microservice_bank/main/src/core/database"
 
@@ -15,7 +16,7 @@ import (
 
 func main() {
 	bw_environment.NewBwEnvironmentFlag().DeployFlag().HostFlag().RefactorFlag().Execute()
-	//remote.ConfigureFromRemoteServer() //config server
+	remote.ConfigureFromRemoteServer()
 	database.ConnectDatabase()
 	container := di.CreateContainer()
 

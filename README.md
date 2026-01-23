@@ -10,7 +10,17 @@ This application was created in 2 days, it is not completed, you can:
 
 ## 🔐 Basic instruction
 
-Github url project: https://github.com/hoiama/bw_microservice_bank
+### Option One (binary)
+
+1. Download Github project: https://github.com/hoiama/bw_microservice_bank
+2. Navigate to file `bw_microservice_bank/golang`:
+3. Execute  `./binary-file -host local -deploy dev`
+
+
+### Option two (Docker)
+
+
+Docker image url project: https://github.com/users/hoiama/packages/container/package/bw_microservice_bank
 
 You need docker installed in your linux <br>
 Container is created to arm64 core EC2 <br>

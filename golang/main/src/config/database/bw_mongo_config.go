@@ -12,7 +12,7 @@ import (
 var (
 	pool                          *pgxpool.Pool
 	poolOnce                      sync.Once
-	BwMicroserviceBankDatabaseUrl string = "postgres://admin:admin@localhost:5432/admin?sslmode=disable"
+	BwMicroserviceBankDatabaseUrl string = "postgres://admin:admin@postgres:5432/admin?sslmode=disable"
 )
 
 /**

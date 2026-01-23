@@ -1,11 +1,9 @@
 networks:
-  bindways:
-    name: bindways
+  docker:
+    name: docker
     driver: bridge
 
 volumes:
-  mongo_data:
-    name: mongo_data
   postgres_data:
     name: postgres_data
   pgadmin_data:
@@ -13,18 +11,21 @@ volumes:
 
 services:
   bw_microservice_bank:
-    image: ghcr.io/bindways/bw_microservice_bank:latest
+    image: bw_microservice_bank:latest
+    build:
+      args:
+        GITHUB_TOKEN: ${GITHUB_TOKEN}
+        DEPLOY: dev
+      context: ../bw_microservice_bank
+      dockerfile: Dockerfile
     container_name: bw_microservice_bank
     restart: always
-#    depends_on:
-#      - nats_server
     networks:
-      - bindways
-    mem_limit: 200m
+      - docker
+    mem_limit: 50m
     environment:
       - GOMEMLIMIT=200MiB
-      - GOEXPERIMENT=greenteagc
-      - GOTRACE=flight
+      - GOGC=20
 
   postgres:
     image: postgres:16
@@ -38,10 +39,8 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-#    depends_on:
-#      - nats_server
     networks:
-      - bindways
+      - docker
 
   pgadmin:
     image: dpage/pgadmin4:latest
@@ -56,6 +55,5 @@ services:
       - pgadmin_data:/var/lib/pgadmin
     depends_on:
       - postgres
-#      - nats_server
     networks:
-      - bindways
+      - docker
