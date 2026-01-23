@@ -1,7 +1,7 @@
 
 ## 🔐 Observations
 
-This application was created in 2 days, it is not completed, you can:
+This application can:
 
 - Create account
 - Create transaction CREDIT, PURCHASE, WITHDRAW, LOCK, INSTALLMENT
