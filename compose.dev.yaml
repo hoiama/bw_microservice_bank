@@ -11,21 +11,18 @@ volumes:
 
 services:
   bw_microservice_bank:
-    image: bw_microservice_bank:latest
-    build:
-      args:
-        GITHUB_TOKEN: ${GITHUB_TOKEN}
-        DEPLOY: dev
-      context: ../bw_microservice_bank
-      dockerfile: Dockerfile
+    image: ghcr.io/hoiama/bw_microservice_bank:latest
     container_name: bw_microservice_bank
     restart: always
     networks:
       - docker
     mem_limit: 50m
+    ports:
+      - "8070:8070"
     environment:
       - GOMEMLIMIT=200MiB
-      - GOGC=20
+      - GOEXPERIMENT=greenteagc
+      - GOTRACE=flight
 
   postgres:
     image: postgres:16

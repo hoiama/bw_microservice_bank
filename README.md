@@ -10,32 +10,34 @@ This application was created in 2 days, it is not completed, you can:
 
 ## 🔐 Basic instruction
 
-### Option One (binary)
+### Option 1 (Docker)
+Open your linux terminal with Docker arm64 installed and run<br>
+`docker run -p 8070:8070 --network docker ghcr.io/hoiama/bw_microservice_bank:latest`<br>
 
-1. Download Github project: https://github.com/hoiama/bw_microservice_bank
-2. Navigate to file `bw_microservice_bank/golang`:
-3. Execute  `./binary-file -host local -deploy dev`
-
-
-### Option two (Docker)
-
-
-Docker image url project: https://github.com/users/hoiama/packages/container/package/bw_microservice_bank
-
-You need docker installed in your linux <br>
-Container is created to arm64 core EC2 <br>
-Execute docker compose run follows containers
-
+It will run follows containers:
 - microservice_bank - microservice to manager account and transactions
 - postgres - database used by microservice
 - pgadmin - if you want manager database
 
+Docker image: https://github.com/users/hoiama/packages/container/package/bw_microservice_bank
+
+### Option 2 (Compose)
+1. Download Github project: https://github.com/hoiama/bw_microservice_bank
+2. run on termial `docker compose -f compose.dev.yaml up -d --force-recreate`
+
+### Option 2 (binary)
+
+1. Config Postgree like exempla in compose.dev file
+2. Download Github project: https://github.com/hoiama/bw_microservice_bank
+2. Navigate to file `bw_microservice_bank/golang`:
+3. Execute  `./binary-file -host local -deploy dev`
+
 ## 🔐 Authentication
 
 All endpoints require a valid JWT token in the Authorization header<br>
-Request JWT new updated token if was necessary:  
+Request new JWT updated if expire or need support:  
 📧 Email: hoiama9@gmail.com  
-📱 WhatsApp: (79) 9 9647-3881
+📱 WhatsApp: +55 (79) 9 9647-3881
 
 ```json
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZEN1c3RvbWVyIjoiNjU2YjdjMmU0ZWJjZjViYjQ0N2U3YzUwIiwidWlkIjoiNjU2YjdjMmU0ZWJjZjViYjQ0N2U3YzUwIiwibmFtZSI6ImFkbWluIiwidXNlck5hbWUiOiJhZG1pbkBsb2NhbC5jb20iLCJlbWFpbCI6ImFkbWluQGxvY2FsLmNvbSIsImV4cGlyZXNBdCI6MTc3MjQ2Mzg0NTAwMCwiY2xpZW50SWQiOiJiaW5kd2F5cy5jb20iLCJhdXRob3JpdHkiOiIiLCJhdXRob3JpdGllcyI6WyJST0xFX1NFX1VTRVIiXSwicm9sZXMiOlsiUk9MRV9TRV9VU0VSIl0sImxvZ2luQ291bnQiOjAsImxhc3RBY2Nlc3NBdERhdGUiOiIwMDAxLTAxLTAxVDAwOjAwOjAwWiIsImV4cCI6MTc3MjQ2Mzg0NSwiaWF0IjoxNzY5MTExOTMxLCJpc3MiOiJiaW5kd2F5cy5jb20iLCJzdWIiOiJ0b2tlbiBqd3QgYmluZHdheXMifQ.EgvHBuUcg9E4NWTeHJ-4lwq-54O5hak51px4sePA6UI
